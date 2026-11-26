@@ -1,0 +1,22 @@
+---
+layout:     post
+title:      "150 days"
+subtitle:   "Aaja jitya tu sajna main haari"
+date:       2026-11-25 12:00:00
+author:     "mdasif"
+header-img: "img/love.jpg"
+comments: true
+---
+
+Most heartbreaking thing about Peter Parker in Spider-Man: Brand New Day isn't that he lost everyone he loved. It's that most of them are still alive.
+
+Psychologist Pauline Boss gave this a name: ambiguous loss. It's when you experience the loss of someone without the traditional sense of closure that comes with losing them. Peter can still see MJ. He can still see Ned. He can watch them build the future that he was supposed to be a part of, while he's become a stranger in their lives.
+
+What's particularly interesting is how Peter responds to this. He throws himself into being Spider-Man. Being Spider-Man becomes almost the entirety of Peter's existence, and that's what makes this story so painfully interesting: Peter hasn't just lost the people he loves, he's also lost the version of himself that existed around those people. His journey isn't simply about learning how to be Spider-Man without them. It's about learning how to be Peter Parker again.
+
+{% include video.html src="/video/peter.mp4" caption="But the truth is MJ, that I love you" %}
+
+MJ, you are half a world away, today marks 150 days of it. When I watched this movie in summer, in the crowded theatre, I felt the seat beside me empty. Nobody in my life has forgotten me, and I have forgotten nobody. And yet, sitting there in the dark, I understood Peter a little better than I wanted to.
+
+<i>Aaja jitya tu sajna main haari, tere ni khayal bhulde</i>
+

@@ -1,0 +1,20 @@
+{%- comment -%}
+  Self-hosted video player.
+  Usage: {% include video.html src="/video/clip.mp4" poster="/img/clip.jpg" caption="Optional" %}
+  Params: src (required; local path or full URL), poster, caption, autoplay (muted loop), type (default video/mp4)
+{%- endcomment -%}
+{%- assign vsrc = include.src -%}
+{%- unless vsrc contains "://" or vsrc contains "//" -%}
+  {%- assign vsrc = vsrc | prepend: site.baseurl -%}
+{%- endunless -%}
+<figure class="post-video" style="margin: 20px 0;">
+  <video controls playsinline preload="metadata" style="width:100%;height:auto;background:#000;"
+    {%- if include.poster %} poster="{{ include.poster | prepend: site.baseurl }}"{% endif %}
+    {%- if include.autoplay %} autoplay muted loop{% endif %}>
+    <source src="{{ vsrc }}" type="{{ include.type | default: 'video/mp4' }}">
+    Your browser does not support video. <a href="{{ vsrc }}">Download it</a>.
+  </video>
+  {%- if include.caption %}
+  <figcaption class="text-muted" style="text-align:center;font-size:0.85em;margin-top:6px;">{{ include.caption }}</figcaption>
+  {%- endif %}
+</figure>
