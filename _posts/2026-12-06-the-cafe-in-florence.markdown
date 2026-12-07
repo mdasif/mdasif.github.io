@@ -22,7 +22,7 @@ And that scene is so beautiful, he is happy to become a distant memory in the li
 
 This week, on December 11, my son Emad turns one.
 
-One year in, I am still learning to be a father, the kind I hope to become. Someone who does the quiet work today, gives him room to become entirely his own person, and when the time comes, knows how to sit at another table across the café, content simply to see that he is happy.
+One year in, I am still learning to be a father, the kind I hope to become. Someone who does the quiet work today, gives him room to become entirely his own person, and when the time comes, knows how to sit across the café, content simply to see him happy.
 
 <i>tujhe pyaar karte karte meri umr beet jaye</i><br/>
 <i>mera naam har zubaan pe tere saath saath aaye</i>
