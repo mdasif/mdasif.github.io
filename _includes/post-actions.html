@@ -1,0 +1,73 @@
+{%- comment -%}
+  Row of actions under a post: like (needs site.likes_api), share (always), reply on WhatsApp (needs site.whatsapp_username or site.whatsapp_number).
+  Per-post switches in front matter: likes: false, share: false, reply: false.
+  site.whatsapp_username (preferred, hides your number) or site.whatsapp_number (digits only with country code, no "+"). Either is public in the page HTML.
+{%- endcomment -%}
+{%- assign pa_like = false -%}{%- if site.likes_api != blank and page.likes != false -%}{%- assign pa_like = true -%}{%- endif -%}
+{%- assign pa_share = false -%}{%- if page.share != false -%}{%- assign pa_share = true -%}{%- endif -%}
+{%- assign pa_wa = site.whatsapp_username | default: site.whatsapp_number | remove: "@" -%}
+{%- assign pa_reply = false -%}{%- if pa_wa != blank and page.reply != false -%}{%- assign pa_reply = true -%}{%- endif -%}
+{%- if pa_like or pa_share or pa_reply -%}
+<style>
+.post-actions{margin:34px 0 6px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pa-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border:1px solid #d6d6d6;border-radius:999px;background:#fff;color:#555;font:inherit;font-size:15px;line-height:1.2;text-decoration:none;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.pa-btn:hover,.pa-btn:focus{text-decoration:none;color:#555}
+.pa-btn:focus-visible{outline:2px solid #888;outline-offset:2px}
+.pa-btn .fa{font-size:19px;line-height:1;width:20px;text-align:center;flex:none}
+.pa-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.like-btn:hover{border-color:#e0245e;color:#e0245e}
+.like-btn[aria-pressed="true"]{border-color:#e0245e;background:#fff5f8;color:#e0245e}
+.like-btn[aria-pressed="true"] svg{fill:currentColor}
+.like-btn.like-pop svg{animation:like-pop .35s ease}
+@keyframes like-pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.like-btn:disabled{opacity:.6;cursor:default}
+.pa-share:hover{border-color:#337ab7;color:#337ab7}
+.pa-share.pa-done{border-color:#2e9e5b;background:#f2fbf6;color:#2e9e5b}
+.pa-wa:hover{border-color:#1fa855;color:#1fa855;background:#f2fbf6}
+.pa-note{margin-top:6px;text-align:center;font-size:12px;color:#999}
+@media (prefers-reduced-motion:reduce){.like-btn.like-pop svg{animation:none}}
+</style>
+<div class="post-actions">
+  {%- if pa_like %}{% include like-button.html %}{% endif %}
+  {%- if pa_share %}
+  <button class="pa-btn pa-share" type="button" aria-label="Share this post" data-title="{{ page.title | escape }}">
+    <i class="fa fa-share-alt" aria-hidden="true"></i>
+    <span class="pa-label">Share</span>
+  </button>
+  {%- endif %}
+  {%- if pa_reply %}
+  {%- assign pa_url = page.url | absolute_url -%}
+  {%- capture pa_text %}Hi! About your post "{{ page.title }}": {{ pa_url }}{% endcapture %}
+  <a class="pa-btn pa-wa" target="_blank" rel="noopener" href="https://wa.me/{{ pa_wa }}?text={{ pa_text | url_encode }}">
+    <i class="fa fa-whatsapp" aria-hidden="true"></i>
+    Reply on WhatsApp
+  </a>
+  {%- endif %}
+</div>
+{%- if site.likes_api == "demo" %}
+<div class="pa-note">Preview only: like counts are fake and stay in this browser.</div>
+{%- endif %}
+{%- if pa_share %}
+<script>
+(function(){
+  var btn=document.currentScript.parentNode.querySelector('.pa-share');
+  if(!btn)return;
+  var label=btn.querySelector('.pa-label'), timer;
+  function done(msg){
+    label.textContent=msg;btn.classList.add('pa-done');
+    clearTimeout(timer);timer=setTimeout(function(){label.textContent='Share';btn.classList.remove('pa-done');},2200);
+  }
+  btn.addEventListener('click',function(){
+    var url=location.origin+location.pathname, title=btn.dataset.title;
+    if(navigator.share){
+      navigator.share({title:title,url:url}).catch(function(){});
+    }else if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){done('Link copied');},function(){window.prompt('Copy this link:',url);});
+    }else{
+      window.prompt('Copy this link:',url);
+    }
+  });
+})();
+</script>
+{%- endif %}
+{%- endif -%}

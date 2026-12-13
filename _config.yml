@@ -13,7 +13,7 @@ markdown: kramdown
 highlighter: rouge
 permalink: pretty
 paginate: 5
-exclude: ["node_modules"]
+exclude: ["node_modules", "worker"]
 
 plugins:
  - jekyll-feed
@@ -24,3 +24,14 @@ plugins:
 
 jekyll-mentions:
   base_url: https://twitter.com
+
+# Anonymous likes: URL of the deployed worker (see worker/likes). Leave empty to hide the heart.
+likes_api: ""
+
+# "Reply on WhatsApp" button on posts. Set ONE of these (username wins if both are set); leave both empty to hide the button.
+# Preferred: your WhatsApp username (Settings > Account > Username), without "@". Keeps your phone number private.
+# Do NOT set a "username key" in WhatsApp, or strangers may not be able to start a chat from the link.
+whatsapp_username: "abu.emad.asif"
+# Fallback: phone number, digits only with country code, no "+" (e.g. 14155550123).
+# WARNING: this is published in every page and in git history. Prefer a username, or a separate/business number.
+whatsapp_number: ""

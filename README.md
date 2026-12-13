@@ -49,3 +49,11 @@ second row of the first line
 - With **no** stamps at all, the lines are spread evenly over the track (blank lines skipped).
 - **Image + body:** image background, text line by line. **Image only:** image background, no text. **No image:** a simple audio player, and the body is ignored.
 - Defined in `_plugins/lyric_player.rb`; the player markup, CSS and JS are in `_includes/lyric-player.html`. Plugins work because the site builds via GitHub Actions (`.github/workflows/deploy.yml`).
+
+## Post actions (share, reply, like)
+
+Under each post (`_includes/post-actions.html`):
+
+- **Share**: always on. Native share sheet on phones, copy-link fallback elsewhere. Off per post with `share: false`.
+- **Reply on WhatsApp**: set `whatsapp_username` (preferred, keeps your number private; don't set a username key in WhatsApp) or `whatsapp_number` in `_config.yml`. Empty hides it. Off per post with `reply: false`.
+- **Like heart**: hidden while `likes_api` is empty. `_config.preview.yml` sets `likes_api: "demo"` for a local preview with fake counts: `bundle exec jekyll serve --config _config.yml,_config.preview.yml`. The real counting backend (`worker/`) is not finished.
