@@ -1,0 +1,18 @@
+{%- comment -%}
+  Self-hosted audio player.
+  Usage: {% include audio.html src="/audio/clip.mp3" caption="Optional" %}
+  Params: src (required; local path or full URL), caption, loop, type (default audio/mpeg; use audio/mp4 for .m4a, audio/ogg for .ogg)
+{%- endcomment -%}
+{%- assign asrc = include.src -%}
+{%- unless asrc contains "://" or asrc contains "//" -%}
+  {%- assign asrc = asrc | prepend: site.baseurl -%}
+{%- endunless -%}
+<figure class="post-audio" style="margin: 20px 0;">
+  <audio controls preload="metadata" style="width:100%;"{% if include.loop %} loop{% endif %}>
+    <source src="{{ asrc }}" type="{{ include.type | default: 'audio/mpeg' }}">
+    Your browser does not support audio. <a href="{{ asrc }}">Download it</a>.
+  </audio>
+  {%- if include.caption %}
+  <figcaption class="text-muted" style="text-align:center;font-size:0.85em;margin-top:6px;">{{ include.caption }}</figcaption>
+  {%- endif %}
+</figure>

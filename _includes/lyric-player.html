@@ -1,0 +1,139 @@
+{%- comment -%}
+  Lyric player template. Normally used through the lyric_player tag (see _plugins/lyric_player.rb):
+    {% raw %}{% lyric_player src="/audio/song.mp3" image="/img/love.jpg" title="Song name" %}
+    [0:05] First line
+    [0:12] Second line
+    {% endlyric_player %}{% endraw %}
+  Only used when an image is given (the tag falls back to audio.html otherwise). The body is optional.
+  Params: src, image (required); title, caption, type (default audio/mpeg), ratio (default 16/9)
+  Body: lines starting with [m:ss] (or [m:ss.s]) appear at that time; a stamp with no text clears the screen.
+        Lines WITHOUT a stamp are spread evenly across the track (blank lines are skipped).
+        In stamped mode, an unstamped line joins the line above it as a second row.
+{%- endcomment -%}
+{%- assign lp_src = include.src -%}
+{%- unless lp_src contains "://" or lp_src contains "//" -%}{%- assign lp_src = lp_src | prepend: site.baseurl -%}{%- endunless -%}
+{%- assign lp_img = include.image -%}
+{%- unless lp_img contains "://" or lp_img contains "//" -%}{%- assign lp_img = lp_img | prepend: site.baseurl -%}{%- endunless -%}
+<style>
+.lp{position:relative;width:100%;aspect-ratio:{{ include.ratio | default: '16/9' }};overflow:hidden;background:#000;color:#fff;border-radius:6px;margin:20px 0;user-select:none;-webkit-user-select:none}
+.lp-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:brightness(.6) saturate(1.1);animation:lp-drift 40s ease-in-out infinite alternate;animation-play-state:paused}
+.lp.lp-playing .lp-bg{animation-play-state:running}
+@keyframes lp-drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2%,-1.5%)}}
+.lp-shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.15) 0%,rgba(0,0,0,.65) 100%),linear-gradient(to top,rgba(0,0,0,.75) 0%,rgba(0,0,0,0) 35%)}
+.lp-stage{position:absolute;inset:0 0 54px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 9%;text-align:center;cursor:pointer;outline:none}
+.lp-stage:focus-visible{box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)}
+.lp-line{font-size:clamp(1.15rem,3.3vw,2.3rem);line-height:1.35;font-weight:600;white-space:pre-line;text-shadow:0 2px 14px rgba(0,0,0,.8);min-height:1.35em}
+.lp-line.lp-in{animation:lp-rise .7s ease both}
+@keyframes lp-rise{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.lp-next{margin-top:1.1em;font-size:clamp(.8rem,1.9vw,1.2rem);opacity:.45;white-space:pre-line;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.lp-title{position:absolute;top:12px;left:16px;right:16px;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;opacity:.8;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none}
+.lp-big{position:absolute;left:50%;top:46%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;transition:opacity .25s;pointer-events:none;opacity:0}
+.lp.lp-fresh .lp-big{opacity:1}
+.lp.lp-fresh .lp-next{visibility:hidden}
+.lp-big:before{content:"";border-style:solid;border-width:13px 0 13px 22px;border-color:transparent transparent transparent #fff;margin-left:6px}
+.lp-bars{position:absolute;right:16px;top:14px;display:flex;gap:3px;align-items:flex-end;height:18px;pointer-events:none}
+.lp-bars i{width:3px;height:4px;background:#fff;opacity:.85;border-radius:1px}
+.lp.lp-playing .lp-bars i{animation:lp-bar 1s ease-in-out infinite alternate}
+.lp-bars i:nth-child(2){animation-delay:-.3s!important}.lp-bars i:nth-child(3){animation-delay:-.6s!important}.lp-bars i:nth-child(4){animation-delay:-.15s!important}
+@keyframes lp-bar{from{height:3px}to{height:18px}}
+.lp-ctl{position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;gap:12px;padding:0 16px;background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,0))}
+.lp-btn{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.lp-btn:hover{background:rgba(255,255,255,.32)}
+.lp-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.lp-ico{display:block;width:0;height:0;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent #fff;margin-left:3px}
+.lp.lp-playing .lp-ico{width:12px;height:14px;border:0;margin:0;border-left:4px solid #fff;border-right:4px solid #fff;box-sizing:border-box}
+.lp-seek{flex:1;height:4px;accent-color:#fff;cursor:pointer}
+.lp-time{font-size:.8rem;font-variant-numeric:tabular-nums;opacity:.85;flex:none}
+@media (prefers-reduced-motion:reduce){.lp-bg,.lp.lp-playing .lp-bars i{animation:none}.lp-line.lp-in{animation:none}}
+</style>
+<figure class="lp-fig" style="margin:0">
+<div class="lp lp-fresh" data-lp>
+  <div class="lp-bg" style="background-image:url('{{ lp_img }}')"></div>
+  <div class="lp-shade"></div>
+  {%- if include.title %}<div class="lp-title">{{ include.title | escape }}</div>{% endif %}
+  <div class="lp-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="lp-stage" tabindex="0" role="button" aria-label="Play or pause">
+    <div class="lp-line" aria-live="polite"></div>
+    <div class="lp-next" aria-hidden="true"></div>
+  </div>
+  <div class="lp-big" aria-hidden="true"></div>
+  <div class="lp-ctl">
+    <button class="lp-btn" type="button" aria-label="Play or pause"><span class="lp-ico"></span></button>
+    <input class="lp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+    <span class="lp-time">0:00</span>
+  </div>
+  <audio preload="metadata"><source src="{{ lp_src }}" type="{{ include.type | default: 'audio/mpeg' }}"></audio>
+  <script type="text/plain" class="lp-text">{{ include.lyrics | strip }}</script>
+</div>
+{%- if include.caption %}
+<figcaption class="text-muted" style="text-align:center;font-size:0.85em;margin-top:6px;">{{ include.caption }}</figcaption>
+{%- endif %}
+<noscript><audio controls src="{{ lp_src }}" style="width:100%"></audio></noscript>
+</figure>
+<script>
+(function(){
+  if(!window.lyricPlayerInit){
+    window.lyricPlayerInit=function(root){
+      var audio=root.querySelector('audio'),
+          lineEl=root.querySelector('.lp-line'),
+          nextEl=root.querySelector('.lp-next'),
+          seek=root.querySelector('.lp-seek'),
+          timeEl=root.querySelector('.lp-time'),
+          stage=root.querySelector('.lp-stage'),
+          btn=root.querySelector('.lp-btn'),
+          stamp=/^\[(\d+):(\d{1,2}(?:\.\d+)?)\]\s*(.*)$/,
+          raw=root.querySelector('.lp-text').textContent.replace(/\r/g,'').split('\n').map(function(s){return s.trim();}),
+          timed=raw.some(function(l){return stamp.test(l);}),
+          entries=[],cur=-2;
+      if(timed){
+        raw.forEach(function(l){
+          var m=stamp.exec(l);
+          if(m){entries.push({t:parseInt(m[1],10)*60+parseFloat(m[2]),text:m[3]});}
+          else if(l&&entries.length){var e=entries[entries.length-1];e.text=e.text?e.text+'\n'+l:l;}
+        });
+        entries.sort(function(a,b){return a.t-b.t;});
+      }else{
+        raw.filter(Boolean).forEach(function(l){entries.push({t:0,text:l});});
+      }
+      function spread(){
+        if(timed||!isFinite(audio.duration)||!entries.length)return;
+        var d=audio.duration,n=entries.length;
+        entries.forEach(function(e,i){e.t=i*d/n;});
+      }
+      function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+      function show(i){
+        if(i===cur)return;
+        cur=i;
+        var e=entries[i],n=entries[i+1];
+        lineEl.textContent=e?e.text:'';
+        nextEl.textContent=n?n.text.split('\n')[0]:'';
+        lineEl.classList.remove('lp-in');void lineEl.offsetWidth;lineEl.classList.add('lp-in');
+      }
+      function tick(){
+        var t=audio.currentTime,i=-1;
+        if(timed||isFinite(audio.duration)){for(var k=0;k<entries.length;k++){if(entries[k].t<=t)i=k;else break;}}
+        if(t>0)root.classList.remove('lp-fresh');
+        show(root.classList.contains('lp-fresh')?-1:i);
+        if(isFinite(audio.duration)&&audio.duration>0&&document.activeElement!==seek)seek.value=Math.round(t/audio.duration*1000);
+        timeEl.textContent=fmt(t)+(isFinite(audio.duration)?' / '+fmt(audio.duration):'');
+      }
+      function toggle(){if(audio.paused){audio.play();}else{audio.pause();}}
+      stage.addEventListener('click',toggle);
+      btn.addEventListener('click',toggle);
+      stage.addEventListener('keydown',function(ev){if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();toggle();}});
+      audio.addEventListener('play',function(){root.classList.remove('lp-fresh');root.classList.add('lp-playing');tick();});
+      audio.addEventListener('pause',function(){root.classList.remove('lp-playing');});
+      audio.addEventListener('ended',function(){root.classList.remove('lp-playing');});
+      audio.addEventListener('timeupdate',tick);
+      audio.addEventListener('seeked',tick);
+      audio.addEventListener('loadedmetadata',function(){spread();tick();});
+      seek.addEventListener('input',function(){if(isFinite(audio.duration)){audio.currentTime=seek.value/1000*audio.duration;tick();}});
+      if(audio.readyState>=1){spread();}
+      tick();
+    };
+  }
+  var s=document.currentScript,root=s.previousElementSibling;
+  while(root&&!(root.querySelector&&root.querySelector('[data-lp]')))root=root.previousElementSibling;
+  if(root)window.lyricPlayerInit(root.querySelector('[data-lp]'));
+})();
+</script>
