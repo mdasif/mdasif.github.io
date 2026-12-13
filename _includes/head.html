@@ -2,11 +2,14 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-{%- comment -%} Per-page SEO data. Description: subtitle (posts) > description (pages) > excerpt > site description. Image: header-img > home-bg. {%- endcomment -%}
+{%- comment -%} Per-page SEO data. Posts: description = the first 200 characters of the post text (so a very short opening paragraph runs on into the next), falling back to the subtitle. Pages: their description. Image: header-img > home-bg. {%- endcomment -%}
 {%- assign seo_title = page.title | default: site.title -%}
-{%- assign seo_desc = page.subtitle -%}
+{%- assign seo_desc = "" -%}
+{%- if page.layout == "post" -%}
+  {%- assign seo_desc = page.content | replace: "</p>", "</p> " | newline_to_br | replace: "<br />", " " | replace: "<br/>", " " | replace: "<br>", " " | strip_html | strip_newlines | replace: "Your browser does not support video. Download it.", "" | replace: "Your browser does not support audio. Download it.", "" | replace: "&nbsp;", " " | replace: "&rsquo;", "’" | replace: "&lsquo;", "‘" | replace: "&rdquo;", "”" | replace: "&ldquo;", "“" | replace: "&hellip;", "…" | replace: "&mdash;", "—" | replace: "&ndash;", "–" | replace: "&quot;", '"' | replace: "&#39;", "'" | replace: "&amp;", "&" | replace: "    ", " " | replace: "   ", " " | replace: "  ", " " | replace: "  ", " " | strip -%}
+{%- endif -%}
+{%- if seo_desc == blank -%}{%- assign seo_desc = page.subtitle -%}{%- endif -%}
 {%- if seo_desc == blank -%}{%- assign seo_desc = page.description -%}{%- endif -%}
-{%- if seo_desc == blank and page.excerpt -%}{%- assign seo_desc = page.excerpt -%}{%- endif -%}
 {%- if seo_desc == blank -%}{%- assign seo_desc = site.description -%}{%- endif -%}
 {%- assign seo_desc = seo_desc | replace: "<br/>", " / " | replace: "<br>", " / " | strip_html | strip_newlines | strip | truncate: 200 -%}
 {%- assign seo_img = page.header-img -%}
