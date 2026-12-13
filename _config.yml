@@ -35,3 +35,7 @@ whatsapp_username: "abu.emad.asif"
 # Fallback: phone number, digits only with country code, no "+" (e.g. 14155550123).
 # WARNING: this is published in every page and in git history. Prefer a username, or a separate/business number.
 whatsapp_number: ""
+
+# Cloudflare Web Analytics token (dash.cloudflare.com > Web Analytics > add mdasif.github.io). Empty = no tracking.
+# The token is public in the page source; that is normal. Only loaded in the production build.
+cloudflare_analytics_token: ""
